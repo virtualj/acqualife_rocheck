@@ -6,6 +6,14 @@ Custom integration locale per **Home Assistant 2025/2026+** per monitorare e ges
 
 ---
 
+## Modelli compatibili
+
+- **Acqualife Premium Evolution 130** *(testato)*
+
+*(Altri modelli della linea Acqualife dotati della stessa interfaccia web locale RO-Check dovrebbero essere compatibili, ma non sono ancora stati testati.)*
+
+---
+
 ## Funzionalità principali
 
 - **Monitoraggio completo** di stato macchina, qualità acqua (TDS `ppm` / `uS/cm`), capacità e durata residua del filtro, ore motore, avvii, contatori allarmi, segnale WiFi, stato rete, uptime CPU, riavvii, elenco allarmi e registri.
@@ -109,9 +117,3 @@ actions:
 pip install pytest beautifulsoup4 aiohttp pyyaml
 pytest -v tests/test_parser.py
 ```
-
----
-
-## Nota sulla privacy prima di pubblicare su GitHub
-
-I dump HTML reali nella cartella di sviluppo (come `RO-Check Home.html`, `RO-Check Assistenza.html`, `RO-Check Impostazioni Admin.html`, `RO-Check WiFi.html`) **possono contenere dati sensibili** (email, telefono, SSID, password locale del pannello web, numero seriale). **Non caricarli su un repository pubblico**: se vuoi pubblicare i test, anonimizza prima quei valori oppure non committare i file HTML reali.
