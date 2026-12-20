@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
+import time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -17,7 +18,13 @@ from homeassistant.helpers.update_coordinator import (
 from homeassistant.util import dt as dt_util
 
 from .api import AcqualifeConnectionError, AcqualifeRoCheckApiClient
-from .const import DEFAULT_SCAN_INTERVAL, DOMAIN
+from .const import (
+    ALARMS_FALLBACK_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    LOGS_POLL_INTERVAL,
+    SETTINGS_POLL_INTERVAL,
+)
 from .parser import (
     AcqualifeData,
     count_flood_alarms_in_history,
@@ -61,6 +68,12 @@ class AcqualifeRoCheckCoordinator(DataUpdateCoordinator[AcqualifeData]):
         self.alarm_ack_at: str | None = None
         self.alarm_ack_flood_count: int | None = None
         self.alarm_ack_history_count: int | None = None
+
+        # Tiered polling cache timestamps (monotonic seconds)
+        self._last_alarms_fetch: float | None = None
+        self._last_settings_fetch: float | None = None
+        self._last_logs_fetch: float | None = None
+        self._last_alarm_counters: tuple[int | None, ...] | None = None
 
     async def _async_load_alarm_ack(self) -> None:
         """Load persisted alarm acknowledge snapshot from HA storage."""
@@ -115,16 +128,78 @@ class AcqualifeRoCheckCoordinator(DataUpdateCoordinator[AcqualifeData]):
         self.async_update_listeners()
 
     async def _async_update_data(self) -> AcqualifeData:
-        """Fetch latest data from the Acqualife RO-Check device."""
+        """Fetch latest data using fixed tiered polling intervals.
+
+        - `/` (Home): every coordinator refresh (`scan_interval` or forced update)
+        - `/alarms`: on first poll, when any alarm counter changes, or every 15 min
+        - `/settings`: on first poll, after a setting write, or every 15 min
+        - `/logs`: on first poll, or every 60 min
+        """
         await self._async_load_alarm_ack()
+        now = time.monotonic()
+        prev = self.data
+
         try:
-            return await self.client.async_get_all_data()
+            home = await self.client.async_get_home()
+            alarm_counters = (
+                home.flood_count,
+                home.quality_alarms_count,
+                home.alarms_15m_count,
+                home.inlet_pressure_alarms_count,
+            )
+
+            need_alarms = (
+                prev is None
+                or self._last_alarms_fetch is None
+                or alarm_counters != self._last_alarm_counters
+                or (now - self._last_alarms_fetch) >= ALARMS_FALLBACK_INTERVAL
+            )
+            if need_alarms:
+                alarms = await self.client.async_get_alarms()
+                self._last_alarms_fetch = now
+            else:
+                alarms = prev.alarms
+            self._last_alarm_counters = alarm_counters
+
+            need_settings = (
+                prev is None
+                or self._last_settings_fetch is None
+                or (now - self._last_settings_fetch) >= SETTINGS_POLL_INTERVAL
+            )
+            if need_settings:
+                settings_result = await self.client.async_get_settings()
+                settings_unlocked = settings_result.unlocked
+                settings = settings_result.settings
+                self._last_settings_fetch = now
+            else:
+                settings_unlocked = prev.settings_unlocked
+                settings = prev.settings
+
+            need_logs = (
+                prev is None
+                or self._last_logs_fetch is None
+                or (now - self._last_logs_fetch) >= LOGS_POLL_INTERVAL
+            )
+            if need_logs:
+                logs = await self.client.async_get_logs()
+                self._last_logs_fetch = now
+            else:
+                logs = prev.logs
+
+            return AcqualifeData(
+                home=home,
+                alarms=alarms,
+                logs=logs,
+                settings_unlocked=settings_unlocked,
+                settings=settings,
+            )
         except AcqualifeConnectionError as err:
             raise UpdateFailed(str(err)) from err
 
     async def async_update_setting(self, field: str, value: Any) -> None:
         """Update a setting on `/settings` and refresh coordinator state."""
         await self.client.async_update_setting(field, value)
+        self._last_settings_fetch = None
         await self.async_request_refresh()
 
     async def async_set_tds_calibration(self, value: int) -> None:

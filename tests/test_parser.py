@@ -70,6 +70,12 @@ def _ensure_homeassistant_stubs() -> None:
         def __class_getitem__(cls, item: Any) -> type:
             return cls
 
+        def __init__(self, hass: Any, logger: Any, **kwargs: Any) -> None:
+            self.hass = hass
+            self.logger = logger
+            self.config_entry = kwargs.get("config_entry")
+            self.data: Any = None
+
     class UpdateFailed(Exception):
         pass
 
@@ -598,3 +604,78 @@ def test_flood_alarm_acknowledge_and_retrigger() -> None:
         )
         is True
     )
+
+
+def test_coordinator_tiered_polling(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify fixed tiered polling intervals and on-change alarm polling."""
+    from custom_components.acqualife_rocheck import coordinator as coord_mod
+
+    home_html = _read_fixture("RO-Check Home.html")
+    home_html_new_alarm = home_html.replace("ALLAGAMENTI:1", "ALLAGAMENTI:2")
+    alarms_html = _read_fixture("RO-Check Allarmi.html")
+    logs_html = _read_fixture("RO-Check Registri.html")
+    login_html = _read_fixture("RO-Check Impostazioni login.html")
+
+    now = [1000.0]
+    monkeypatch.setattr(coord_mod.time, "monotonic", lambda: now[0])
+
+    session = _FakeSession(
+        {
+            "/": [home_html, home_html, home_html_new_alarm, home_html_new_alarm, home_html_new_alarm],
+            "/alarms": alarms_html,
+            "/logs": logs_html,
+            "/settings": login_html,
+        }
+    )
+    client = AcqualifeRoCheckApiClient("192.168.1.50", session)  # type: ignore[arg-type]
+    entry = types.SimpleNamespace(
+        entry_id="test_entry",
+        unique_id="293890",
+        data={"host": "192.168.1.50", "scan_interval": 300},
+        options={},
+    )
+    coordinator = coord_mod.AcqualifeRoCheckCoordinator(object(), entry, client)  # type: ignore[arg-type]
+
+    # 1. First poll fetches all 4 endpoints sequentially
+    coordinator.data = asyncio.run(coordinator._async_update_data())
+    assert [u.split("://192.168.1.50")[1] for u, _ in session.calls] == [
+        "/",
+        "/alarms",
+        "/settings",
+        "/logs",
+    ]
+    session.calls.clear()
+
+    # 2. Poll 5 min later (no alarm counter change): only `/` fetched
+    now[0] += 300
+    coordinator.data = asyncio.run(coordinator._async_update_data())
+    assert [u.split("://192.168.1.50")[1] for u, _ in session.calls] == ["/"]
+    session.calls.clear()
+
+    # 3. Poll 10 min total with alarm counter increment: `/` + `/alarms` fetched immediately
+    now[0] += 300
+    coordinator.data = asyncio.run(coordinator._async_update_data())
+    assert [u.split("://192.168.1.50")[1] for u, _ in session.calls] == [
+        "/",
+        "/alarms",
+    ]
+    session.calls.clear()
+
+    # 4. Poll at 15 min total: `/` + `/settings` fetched (alarms was just fetched 5 min ago)
+    now[0] += 300
+    coordinator.data = asyncio.run(coordinator._async_update_data())
+    assert [u.split("://192.168.1.50")[1] for u, _ in session.calls] == [
+        "/",
+        "/settings",
+    ]
+    session.calls.clear()
+
+    # 5. Poll at 60 min later: all 4 endpoints fetched
+    now[0] += 3600
+    coordinator.data = asyncio.run(coordinator._async_update_data())
+    assert [u.split("://192.168.1.50")[1] for u, _ in session.calls] == [
+        "/",
+        "/alarms",
+        "/settings",
+        "/logs",
+    ]

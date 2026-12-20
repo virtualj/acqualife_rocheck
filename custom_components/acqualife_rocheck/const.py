@@ -10,6 +10,11 @@ DEFAULT_SCAN_INTERVAL = 300
 MIN_SCAN_INTERVAL = 30
 REQUEST_TIMEOUT = 10
 
+# Fixed tiered polling intervals (seconds), independent from scan_interval
+ALARMS_FALLBACK_INTERVAL = 900  # 15 min (also polled immediately on alarm counter change)
+SETTINGS_POLL_INTERVAL = 900  # 15 min (also re-read before every write)
+LOGS_POLL_INTERVAL = 3600  # 60 min
+
 ENDPOINT_HOME = "/"
 ENDPOINT_SETTINGS = "/settings"
 ENDPOINT_ALARMS = "/alarms"
