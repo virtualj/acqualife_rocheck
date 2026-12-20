@@ -1,0 +1,13 @@
+{
+  "domain": "acqualife_rocheck",
+  "name": "Acqualife RO-Check",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/acqualife/acqualife_rocheck",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/acqualife/acqualife_rocheck/issues",
+  "requirements": [
+    "beautifulsoup4>=4.12.0"
+  ],
+  "version": "1.0.0"
+}

@@ -1,0 +1,809 @@
+views:
+  - title: Acqualife RO-Check
+    path: acqualife-rocheck
+    icon: mdi:water-pump
+    type: sections
+    max_columns: 2
+    sections:
+      # -----------------------------------------------------------------------
+      # Sezione 1: Hero & Stato Rapido (larghezza piena)
+      # -----------------------------------------------------------------------
+      - type: grid
+        column_span: 2
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Acqualife Evolution 130
+            secondary: >
+              {% set st = states('sensor.cucina_acqualife_ro_check_stato_macchina') %}
+              {% set net = states('sensor.cucina_acqualife_ro_check_stato_rete') %}
+              {% set cpu = states('sensor.cucina_acqualife_ro_check_tempo_cpu') %}
+              {{ st }}  •  {{ net }}  •  CPU {{ cpu }}
+            icon: mdi:water-pump
+            icon_color: >
+              {% if is_state('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'on') %}
+                red
+              {% elif states('sensor.cucina_acqualife_ro_check_stato_macchina') | upper == 'ATTESA' %}
+                light-blue
+              {% else %}
+                cyan
+              {% endif %}
+            badge_icon: >
+              {% if is_state('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'on') %}
+                mdi:water-alert
+              {% elif is_state('binary_sensor.cucina_acqualife_ro_check_modalita_impostazioni_attiva', 'on') %}
+                mdi:lock-open-variant
+              {% else %}
+                mdi:check-bold
+              {% endif %}
+            badge_color: >
+              {% if is_state('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'on') %}
+                red
+              {% elif is_state('binary_sensor.cucina_acqualife_ro_check_modalita_impostazioni_attiva', 'on') %}
+                amber
+              {% else %}
+                green
+              {% endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 20px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 13px;
+                  --icon-size: 46px;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  {% if is_state('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'on') %}
+                  background: linear-gradient(135deg, rgba(127, 29, 29, 0.72), rgba(15, 23, 42, 0.92));
+                  border: 1px solid rgba(248, 113, 113, 0.45);
+                  box-shadow: 0 8px 30px rgba(239, 68, 68, 0.22), inset 0 1px 0 rgba(255,255,255,0.08);
+                  {% else %}
+                  background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.90) 65%);
+                  border: 1px solid rgba(56, 189, 248, 0.30);
+                  box-shadow: 0 8px 28px rgba(14, 165, 233, 0.14), inset 0 1px 0 rgba(255,255,255,0.08);
+                  {% endif %}
+                  border-radius: 20px;
+                  padding: 8px 10px;
+                }
+            grid_options:
+              columns: 12
+              rows: 2
+
+          # KPI 1: Stato
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_stato_macchina') }}"
+            secondary: STATO
+            icon: mdi:state-machine
+            icon_color: light-blue
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 16px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 10px;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.90));
+                  border: 1px solid rgba(56, 189, 248, 0.18);
+                  border-radius: 18px;
+                  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+                  padding: 10px 6px;
+                }
+            grid_options:
+              columns: 3
+              rows: 2
+
+          # KPI 2: Qualità TDS
+          - type: custom:mushroom-template-card
+            primary: >
+              {% set v = states('sensor.cucina_acqualife_ro_check_qualita_acqua') %}
+              {% set u = state_attr('sensor.cucina_acqualife_ro_check_qualita_acqua', 'unit_of_measurement') or 'ppm' %}
+              {{ (v ~ ' ' ~ u) if v not in ['unknown', 'unavailable'] else 'N/D' }}
+            secondary: QUALITÀ TDS
+            icon: mdi:water-check
+            icon_color: >
+              {% set v = states('sensor.cucina_acqualife_ro_check_qualita_acqua') | float(-1) %}
+              {{ 'grey' if v < 0 else ('cyan' if v <= 50 else ('green' if v <= 150 else ('amber' if v <= 300 else 'red'))) }}
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 16px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 10px;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.90));
+                  border: 1px solid rgba(34, 211, 238, 0.18);
+                  border-radius: 18px;
+                  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+                  padding: 10px 6px;
+                }
+            grid_options:
+              columns: 3
+              rows: 2
+
+          # KPI 3: Allagamento
+          - type: custom:mushroom-template-card
+            primary: >
+              {{ 'ALLARME' if is_state('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'on') else 'Asciutto' }}
+            secondary: PERDITA
+            icon: >
+              {{ 'mdi:water-alert' if is_state('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'on') else 'mdi:shield-check' }}
+            icon_color: >
+              {{ 'red' if is_state('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'on') else 'green' }}
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 16px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 10px;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  {% if is_state('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'on') %}
+                  background: linear-gradient(145deg, rgba(153, 27, 27, 0.65), rgba(69, 10, 10, 0.85));
+                  border: 1px solid rgba(248, 113, 113, 0.60);
+                  box-shadow: 0 0 22px rgba(239, 68, 68, 0.28), inset 0 1px 0 rgba(255,255,255,0.08);
+                  {% else %}
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.90));
+                  border: 1px solid rgba(74, 222, 128, 0.22);
+                  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+                  {% endif %}
+                  border-radius: 18px;
+                  padding: 10px 6px;
+                }
+            grid_options:
+              columns: 3
+              rows: 2
+
+          # KPI 4: Pannello web (cliccabile)
+          - type: custom:mushroom-template-card
+            primary: >
+              {{ 'Sbloccato' if is_state('binary_sensor.cucina_acqualife_ro_check_modalita_impostazioni_attiva', 'on') else 'Bloccato' }}
+            secondary: PANNELLO ↗
+            icon: >
+              {{ 'mdi:lock-open-variant' if is_state('binary_sensor.cucina_acqualife_ro_check_modalita_impostazioni_attiva', 'on') else 'mdi:lock' }}
+            icon_color: >
+              {{ 'amber' if is_state('binary_sensor.cucina_acqualife_ro_check_modalita_impostazioni_attiva', 'on') else 'grey' }}
+            layout: vertical
+            tap_action:
+              action: url
+              url_path: http://192.168.255.77/settings
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 16px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 10px;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  {% if is_state('binary_sensor.cucina_acqualife_ro_check_modalita_impostazioni_attiva', 'on') %}
+                  background: linear-gradient(145deg, rgba(120, 53, 15, 0.55), rgba(15, 23, 42, 0.90));
+                  border: 1px solid rgba(251, 191, 36, 0.40);
+                  {% else %}
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.90));
+                  border: 1px solid rgba(148, 163, 184, 0.16);
+                  {% endif %}
+                  border-radius: 18px;
+                  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+                  padding: 10px 6px;
+                }
+            grid_options:
+              columns: 3
+              rows: 2
+
+      # -----------------------------------------------------------------------
+      # Sezione 2: Salute Filtro (barre CSS reali via card_mod) & Controlli
+      # -----------------------------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Salute Filtro
+            heading_style: title
+            icon: mdi:filter-check
+
+          # Barra Capacità Filtro (CSS reale via card_mod)
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_capacita_filtro_residua') | float(0) | round(0) }}%"
+            secondary: Capacità filtro residua
+            icon: mdi:water-percent
+            icon_color: >
+              {% set c = states('sensor.cucina_acqualife_ro_check_capacita_filtro_residua') | float(0) %}
+              {{ 'green' if c >= 50 else ('amber' if c >= 20 else 'red') }}
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 22px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 12px;
+                  position: relative;
+                  overflow: hidden;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  padding: 10px 14px 30px 14px !important;
+                  border-radius: 18px;
+                  border: 1px solid rgba(148, 163, 184, 0.16);
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.80), rgba(15, 23, 42, 0.92));
+                  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+                }
+                ha-card::before {
+                  content: "";
+                  position: absolute;
+                  left: 18px;
+                  right: 18px;
+                  bottom: 14px;
+                  height: 8px;
+                  border-radius: 999px;
+                  background: rgba(148, 163, 184, 0.18);
+                }
+                ha-card::after {
+                  content: "";
+                  position: absolute;
+                  left: 18px;
+                  bottom: 14px;
+                  height: 8px;
+                  width: calc((100% - 36px) * {{ [0, [states('sensor.cucina_acqualife_ro_check_capacita_filtro_residua') | float(0), 100] | min] | max / 100 }});
+                  border-radius: 999px;
+                  {% set c = states('sensor.cucina_acqualife_ro_check_capacita_filtro_residua') | float(0) %}
+                  background: {{ 'linear-gradient(90deg, #16a34a, #4ade80)' if c >= 50 else ('linear-gradient(90deg, #d97706, #fbbf24)' if c >= 20 else 'linear-gradient(90deg, #dc2626, #f87171)') }};
+                  box-shadow: 0 0 12px {{ 'rgba(74, 222, 128, 0.45)' if c >= 50 else ('rgba(251, 191, 36, 0.45)' if c >= 20 else 'rgba(248, 113, 113, 0.45)') }};
+                }
+            grid_options:
+              columns: 12
+              rows: 2
+
+          # Barra Durata Filtro (CSS reale via card_mod)
+          - type: custom:mushroom-template-card
+            primary: >
+              {% set d = states('sensor.cucina_acqualife_ro_check_giorni_filtro_residui') | int(0) %}
+              {{ d }} gg
+            secondary: >
+              {% set m = state_attr('sensor.cucina_acqualife_ro_check_giorni_filtro_residui', 'max_days') | int(365) %}
+              Durata residua su {{ m }} giorni
+            icon: mdi:calendar-clock
+            icon_color: >
+              {% set d = states('sensor.cucina_acqualife_ro_check_giorni_filtro_residui') | float(0) %}
+              {% set m = state_attr('sensor.cucina_acqualife_ro_check_giorni_filtro_residui', 'max_days') | float(365) %}
+              {% set pct = (d / m * 100) if m > 0 else 0 %}
+              {{ 'light-blue' if pct >= 30 else ('amber' if pct >= 10 else 'red') }}
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 22px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 12px;
+                  position: relative;
+                  overflow: hidden;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  padding: 10px 14px 30px 14px !important;
+                  border-radius: 18px;
+                  border: 1px solid rgba(148, 163, 184, 0.16);
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.80), rgba(15, 23, 42, 0.92));
+                  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+                }
+                ha-card::before {
+                  content: "";
+                  position: absolute;
+                  left: 18px;
+                  right: 18px;
+                  bottom: 14px;
+                  height: 8px;
+                  border-radius: 999px;
+                  background: rgba(148, 163, 184, 0.18);
+                }
+                ha-card::after {
+                  content: "";
+                  position: absolute;
+                  left: 18px;
+                  bottom: 14px;
+                  height: 8px;
+                  {% set d = states('sensor.cucina_acqualife_ro_check_giorni_filtro_residui') | float(0) %}
+                  {% set m = state_attr('sensor.cucina_acqualife_ro_check_giorni_filtro_residui', 'max_days') | float(365) %}
+                  {% set pct = [0, [((d / m) * 100) if m > 0 else 0, 100] | min] | max %}
+                  width: calc((100% - 36px) * {{ pct / 100 }});
+                  border-radius: 999px;
+                  background: {{ 'linear-gradient(90deg, #0284c7, #38bdf8)' if pct >= 30 else ('linear-gradient(90deg, #d97706, #fbbf24)' if pct >= 10 else 'linear-gradient(90deg, #dc2626, #f87171)') }};
+                  box-shadow: 0 0 12px {{ 'rgba(56, 189, 248, 0.45)' if pct >= 30 else ('rgba(251, 191, 36, 0.45)' if pct >= 10 else 'rgba(248, 113, 113, 0.45)') }};
+                }
+            grid_options:
+              columns: 12
+              rows: 2
+
+          # Totale litri erogati (calcolato da stato ATTIVO)
+          - type: custom:mushroom-template-card
+            primary: >
+              {% set l = states('sensor.cucina_acqualife_ro_check_totale_litri_erogati') %}
+              {{ (l | float(0) | round(2) ~ ' L') if l not in ['unknown', 'unavailable'] else '0 L' }}
+            secondary: >
+              {% set fr = state_attr('sensor.cucina_acqualife_ro_check_totale_litri_erogati', 'flow_rate_lph') or 130 %}
+              Totale litri erogati ({{ fr | round(0) }} L/h)
+            icon: mdi:water-plus
+            icon_color: >
+              {{ 'cyan' if state_attr('sensor.cucina_acqualife_ro_check_totale_litri_erogati', 'is_dispensing') else 'light-blue' }}
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 20px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 12px;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  padding: 10px 14px !important;
+                  border-radius: 18px;
+                  border: 1px solid rgba(56, 189, 248, 0.24);
+                  background: linear-gradient(145deg, rgba(14, 165, 233, 0.14), rgba(15, 23, 42, 0.92));
+                  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+                }
+            grid_options:
+              columns: 12
+
+          # Calibrazione TDS + Sincronizza
+          - type: custom:mushroom-number-card
+            entity: number.cucina_acqualife_ro_check_calibrazione_tds
+            name: Calibrazione TDS
+            icon: mdi:tune-variant
+            icon_color: cyan
+            display_mode: slider
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.90));
+                  border: 1px solid rgba(148, 163, 184, 0.16);
+                  border-radius: 18px;
+                  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+                }
+            grid_options:
+              columns: 8
+
+          - type: custom:mushroom-template-card
+            primary: Sync
+            secondary: Aggiorna
+            icon: mdi:sync
+            icon_color: teal
+            layout: vertical
+            tap_action:
+              action: call-service
+              service: button.press
+              target:
+                entity_id: button.cucina_acqualife_ro_check_sincronizza
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(145deg, rgba(20, 184, 166, 0.24), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(45, 212, 191, 0.38);
+                  border-radius: 18px;
+                  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+                }
+            grid_options:
+              columns: 4
+
+      # -----------------------------------------------------------------------
+      # Sezione 3: Statistiche & Diagnostica (griglia 3x3 simmetrica + rete)
+      # -----------------------------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Statistiche & Rete
+            heading_style: title
+            icon: mdi:chart-areaspline
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_tempo_motore') }} h"
+            secondary: ORE MOTORE
+            icon: mdi:engine
+            icon_color: blue
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 18px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 9px;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  border-radius: 16px;
+                  padding: 10px 4px;
+                }
+            grid_options:
+              columns: 4
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_partenze_motore_oltre_2s') }}"
+            secondary: AVVII >2S
+            icon: mdi:play-speed
+            icon_color: indigo
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 18px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 9px;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  border-radius: 16px;
+                  padding: 10px 4px;
+                }
+            grid_options:
+              columns: 4
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_partenze_motore_sotto_2s') }}"
+            secondary: AVVII <2S
+            icon: mdi:play-outline
+            icon_color: indigo
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 18px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 9px;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  border-radius: 16px;
+                  padding: 10px 4px;
+                }
+            grid_options:
+              columns: 4
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_conteggio_allagamenti') }}"
+            secondary: ALLAGAMENTI
+            icon: mdi:water-alert
+            icon_color: red
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 18px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 9px;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  border-radius: 16px;
+                  padding: 10px 4px;
+                }
+            grid_options:
+              columns: 4
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_conteggio_allarmi_qualita') }}"
+            secondary: ALLARMI TDS
+            icon: mdi:alert-circle-outline
+            icon_color: orange
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 18px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 9px;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  border-radius: 16px;
+                  padding: 10px 4px;
+                }
+            grid_options:
+              columns: 4
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_conteggio_allarmi_15m') }}"
+            secondary: ALLARMI 15M
+            icon: mdi:timer-alert-outline
+            icon_color: orange
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 18px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 9px;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  border-radius: 16px;
+                  padding: 10px 4px;
+                }
+            grid_options:
+              columns: 4
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_conteggio_allarmi_pressione_ingresso') }}"
+            secondary: PRESSIONE
+            icon: mdi:gauge-low
+            icon_color: amber
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 18px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 9px;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  border-radius: 16px;
+                  padding: 10px 4px;
+                }
+            grid_options:
+              columns: 4
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_numero_reset_filtro') }}"
+            secondary: RESET FILTRO
+            icon: mdi:restart
+            icon_color: green
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 18px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 9px;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  border-radius: 16px;
+                  padding: 10px 4px;
+                }
+            grid_options:
+              columns: 4
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_riavvii') }}"
+            secondary: RIAVVII
+            icon: mdi:power-cycle
+            icon_color: grey
+            layout: vertical
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 18px;
+                  --card-primary-font-weight: 700;
+                  --card-secondary-font-size: 9px;
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.72), rgba(15, 23, 42, 0.88));
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  border-radius: 16px;
+                  padding: 10px 4px;
+                }
+            grid_options:
+              columns: 4
+
+          # WiFi con barra segnale CSS reale
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_qualita_segnale_wifi') }}%"
+            secondary: "{{ state_attr('sensor.cucina_acqualife_ro_check_qualita_segnale_wifi', 'ssid') or 'WiFi' }}"
+            icon: mdi:wifi
+            icon_color: >
+              {% set q = states('sensor.cucina_acqualife_ro_check_qualita_segnale_wifi') | int(0) %}
+              {{ 'green' if q >= 60 else ('amber' if q >= 30 else 'red') }}
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 16px;
+                  --card-primary-font-weight: 700;
+                  position: relative;
+                  overflow: hidden;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  padding: 10px 12px 26px 12px !important;
+                  border-radius: 16px;
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.76), rgba(15, 23, 42, 0.90));
+                }
+                ha-card::before {
+                  content: "";
+                  position: absolute;
+                  left: 14px;
+                  right: 14px;
+                  bottom: 12px;
+                  height: 6px;
+                  border-radius: 999px;
+                  background: rgba(148, 163, 184, 0.18);
+                }
+                ha-card::after {
+                  content: "";
+                  position: absolute;
+                  left: 14px;
+                  bottom: 12px;
+                  height: 6px;
+                  {% set q = [0, [states('sensor.cucina_acqualife_ro_check_qualita_segnale_wifi') | int(0), 100] | min] | max %}
+                  width: calc((100% - 28px) * {{ q / 100 }});
+                  border-radius: 999px;
+                  background: {{ '#22c55e' if q >= 60 else ('#f59e0b' if q >= 30 else '#ef4444') }};
+                }
+            grid_options:
+              columns: 7
+              rows: 2
+
+          - type: custom:mushroom-template-card
+            primary: "{{ states('sensor.cucina_acqualife_ro_check_stato_rete') }}"
+            secondary: Connessione
+            icon: mdi:web-check
+            icon_color: >
+              {{ 'green' if 'ok' in (states('sensor.cucina_acqualife_ro_check_stato_rete') | lower) else 'red' }}
+            card_mod:
+              style: |
+                ha-card {
+                  --card-primary-font-size: 15px;
+                  --card-primary-font-weight: 700;
+                  height: 100% !important;
+                  display: flex !important;
+                  flex-direction: column !important;
+                  justify-content: center !important;
+                  box-sizing: border-box !important;
+                  border-radius: 16px;
+                  border: 1px solid rgba(148, 163, 184, 0.14);
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.76), rgba(15, 23, 42, 0.90));
+                  padding: 10px 12px !important;
+                }
+            grid_options:
+              columns: 5
+              rows: 2
+
+      # -----------------------------------------------------------------------
+      # Sezione 4: Allarmi & Registri (larghezza piena)
+      # -----------------------------------------------------------------------
+      - type: grid
+        column_span: 2
+        cards:
+          - type: heading
+            heading: Allarmi & Registri
+            heading_style: title
+            icon: mdi:clipboard-text-clock-outline
+
+          - type: markdown
+            content: |
+              {% set active = is_state('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'on') %}
+              {% set ack = state_attr('binary_sensor.cucina_acqualife_ro_check_allarme_allagamento', 'acknowledged') %}
+              {% set alarms = state_attr('sensor.cucina_acqualife_ro_check_ultimo_allarme', 'alarms') %}
+              {% if active %}
+              <ha-alert alert-type="error" title="Allarme allagamento attivo">
+              {% for item in alarms -%}
+              • {{ item }}
+              {% endfor %}
+              </ha-alert>
+              {% elif ack %}
+              <ha-alert alert-type="info" title="Storico riconosciuto">
+              {% for item in alarms -%}
+              • {{ item }} (archiviato)
+              {% endfor %}
+              </ha-alert>
+              {% else %}
+              <ha-alert alert-type="success" title="Tutto regolare">
+              Nessun allarme attivo.
+              </ha-alert>
+              {% endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.76), rgba(15, 23, 42, 0.90));
+                  border: 1px solid rgba(148, 163, 184, 0.16);
+                  border-radius: 18px;
+                }
+            grid_options:
+              columns: 5
+
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.cucina_acqualife_ro_check_allarme_allagamento
+                state: "on"
+            card:
+              type: custom:mushroom-template-card
+              primary: Riconosci allarme
+              secondary: Archivia storico fino a un nuovo evento
+              icon: mdi:check-decagram
+              icon_color: green
+              tap_action:
+                action: call-service
+                service: button.press
+                target:
+                  entity_id: button.cucina_acqualife_ro_check_riconosci_allarme
+              card_mod:
+                style: |
+                  ha-card {
+                    background: linear-gradient(145deg, rgba(22, 163, 74, 0.22), rgba(15, 23, 42, 0.90));
+                    border: 1px solid rgba(74, 222, 128, 0.38);
+                    border-radius: 16px;
+                  }
+            grid_options:
+              columns: 5
+
+          - type: markdown
+            title: Ultimi registri
+            content: |
+              {% set logs = state_attr('sensor.cucina_acqualife_ro_check_ultimo_registro', 'logs') %}
+              {% if logs and logs | length > 0 %}
+              {% for entry in logs -%}
+              - `{{ entry }}`
+              {% endfor %}
+              {% else %}
+              _Nessun registro disponibile._
+              {% endif %}
+            card_mod:
+              style: |
+                ha-card {
+                  background: linear-gradient(145deg, rgba(30, 41, 59, 0.76), rgba(15, 23, 42, 0.90));
+                  border: 1px solid rgba(148, 163, 184, 0.16);
+                  border-radius: 18px;
+                }
+            grid_options:
+              columns: 7
+
+      # -----------------------------------------------------------------------
+      # Sezione 5: Impostazioni avanzate (condizionale)
+      # -----------------------------------------------------------------------
+      - type: grid
+        column_span: 2
+        cards:
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.cucina_acqualife_ro_check_modalita_impostazioni_attiva
+                state: "on"
+            card:
+              type: entities
+              title: Parametri avanzati depuratore
+              show_header_toggle: false
+              entities:
+                - entity: select.cucina_acqualife_ro_check_unita_qualita
+                  name: Unità qualità
+                - entity: number.cucina_acqualife_ro_check_soglia_blocco_qualita_tds
+                  name: Soglia blocco TDS
+                - entity: switch.cucina_acqualife_ro_check_mostra_qualita
+                  name: Mostra qualità
+                - entity: switch.cucina_acqualife_ro_check_blocco_qualita
+                  name: Blocco qualità
+                - type: divider
+                - entity: select.cucina_acqualife_ro_check_capacita_filtro
+                  name: Capacità filtro
+                - entity: switch.cucina_acqualife_ro_check_mostra_capacita_filtro
+                  name: Mostra capacità filtro
+                - entity: switch.cucina_acqualife_ro_check_blocco_filtro
+                  name: Blocco filtro
+                - entity: select.cucina_acqualife_ro_check_durata_filtro
+                  name: Durata filtro
+                - entity: switch.cucina_acqualife_ro_check_mostra_durata_filtro
+                  name: Mostra durata filtro
+                - type: divider
+                - entity: switch.cucina_acqualife_ro_check_blocco_15_minuti
+                  name: Blocco 15 minuti
+                - entity: switch.cucina_acqualife_ro_check_abilita_logo
+                  name: Abilita logo
+              card_mod:
+                style: |
+                  ha-card {
+                    background: linear-gradient(145deg, rgba(30, 41, 59, 0.78), rgba(15, 23, 42, 0.92));
+                    border: 1px solid rgba(251, 191, 36, 0.35);
+                    border-radius: 18px;
+                  }
+            grid_options:
+              columns: 12

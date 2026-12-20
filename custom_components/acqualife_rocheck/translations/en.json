@@ -1,0 +1,156 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Acqualife RO-Check",
+        "description": "Enter the local IP address or hostname of your Acqualife RO-Check water purifier.",
+        "data": {
+          "host": "Host or IP address",
+          "scan_interval": "Polling interval (seconds)"
+        },
+        "data_description": {
+          "host": "Local IP address or hostname (e.g. 192.168.1.50)",
+          "scan_interval": "How often to poll the ESP webserver (minimum 30 seconds, default 300)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect to the Acqualife RO-Check webserver. Verify the IP address and local network.",
+      "invalid_response": "Connected, but could not parse the device serial number from the home page.",
+      "unknown": "Unexpected error occurred while connecting to the device."
+    },
+    "abort": {
+      "already_configured": "This Acqualife RO-Check device is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Acqualife RO-Check Options",
+        "description": "Configure the polling interval for the local ESP webserver.",
+        "data": {
+          "scan_interval": "Polling interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "machine_state": {
+        "name": "Machine state"
+      },
+      "water_quality": {
+        "name": "Water quality"
+      },
+      "filter_capacity": {
+        "name": "Remaining filter capacity"
+      },
+      "filter_days": {
+        "name": "Remaining filter days"
+      },
+      "cpu_time": {
+        "name": "CPU time"
+      },
+      "motor_time": {
+        "name": "Motor time"
+      },
+      "motor_starts_over_2s": {
+        "name": "Motor starts over 2s"
+      },
+      "motor_starts_under_2s": {
+        "name": "Motor starts under 2s"
+      },
+      "flood_count": {
+        "name": "Flood count"
+      },
+      "quality_alarms_count": {
+        "name": "Quality alarms count"
+      },
+      "alarms_15m_count": {
+        "name": "15m alarms count"
+      },
+      "inlet_pressure_alarms_count": {
+        "name": "Inlet pressure alarms count"
+      },
+      "filter_resets_count": {
+        "name": "Filter resets count"
+      },
+      "reboots_count": {
+        "name": "Reboots"
+      },
+      "wifi_signal_quality": {
+        "name": "WiFi signal quality"
+      },
+      "network_status": {
+        "name": "Network status"
+      },
+      "last_alarm": {
+        "name": "Last alarm"
+      },
+      "last_log": {
+        "name": "Last log"
+      },
+      "total_liters_dispensed": {
+        "name": "Total liters dispensed"
+      }
+    },
+    "binary_sensor": {
+      "flood_alarm": {
+        "name": "Flood alarm"
+      },
+      "settings_unlocked": {
+        "name": "Settings mode active"
+      }
+    },
+    "number": {
+      "tds_calibration": {
+        "name": "TDS calibration"
+      },
+      "tds_block_threshold": {
+        "name": "TDS quality block threshold"
+      }
+    },
+    "switch": {
+      "show_quality": {
+        "name": "Show quality"
+      },
+      "block_quality": {
+        "name": "Block quality"
+      },
+      "show_filter_capacity": {
+        "name": "Show filter capacity"
+      },
+      "block_filter": {
+        "name": "Block filter"
+      },
+      "show_filter_days": {
+        "name": "Show filter duration"
+      },
+      "block_15min": {
+        "name": "15 minute block"
+      },
+      "enable_logo": {
+        "name": "Enable logo"
+      }
+    },
+    "select": {
+      "quality_unit": {
+        "name": "Quality unit"
+      },
+      "filter_capacity_setting": {
+        "name": "Filter capacity"
+      },
+      "filter_days_setting": {
+        "name": "Filter duration"
+      }
+    },
+    "button": {
+      "sync": {
+        "name": "Sync"
+      },
+      "acknowledge_alarm": {
+        "name": "Acknowledge alarm"
+      }
+    }
+  }
+}

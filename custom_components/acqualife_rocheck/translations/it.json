@@ -1,0 +1,156 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connetti ad Acqualife RO-Check",
+        "description": "Inserisci l'indirizzo IP locale o il nome host del depuratore Acqualife RO-Check.",
+        "data": {
+          "host": "Host o indirizzo IP",
+          "scan_interval": "Intervallo di aggiornamento (secondi)"
+        },
+        "data_description": {
+          "host": "Indirizzo IP locale o hostname (es. 192.168.1.50)",
+          "scan_interval": "Frequenza di interrogazione del webserver ESP (minimo 30 secondi, predefinito 300)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossibile connettersi al webserver Acqualife RO-Check. Verifica l'indirizzo IP e la rete locale.",
+      "invalid_response": "Connesso, ma impossibile leggere il numero seriale dalla pagina principale.",
+      "unknown": "Si è verificato un errore imprevisto durante la connessione al dispositivo."
+    },
+    "abort": {
+      "already_configured": "Questo dispositivo Acqualife RO-Check è già configurato."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni Acqualife RO-Check",
+        "description": "Configura l'intervallo di aggiornamento del webserver ESP locale.",
+        "data": {
+          "scan_interval": "Intervallo di aggiornamento (secondi)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "machine_state": {
+        "name": "Stato macchina"
+      },
+      "water_quality": {
+        "name": "Qualità acqua"
+      },
+      "filter_capacity": {
+        "name": "Capacità filtro residua"
+      },
+      "filter_days": {
+        "name": "Giorni filtro residui"
+      },
+      "cpu_time": {
+        "name": "Tempo CPU"
+      },
+      "motor_time": {
+        "name": "Tempo motore"
+      },
+      "motor_starts_over_2s": {
+        "name": "Partenze motore oltre 2s"
+      },
+      "motor_starts_under_2s": {
+        "name": "Partenze motore sotto 2s"
+      },
+      "flood_count": {
+        "name": "Conteggio allagamenti"
+      },
+      "quality_alarms_count": {
+        "name": "Conteggio allarmi qualità"
+      },
+      "alarms_15m_count": {
+        "name": "Conteggio allarmi 15m"
+      },
+      "inlet_pressure_alarms_count": {
+        "name": "Conteggio allarmi pressione ingresso"
+      },
+      "filter_resets_count": {
+        "name": "Numero reset filtro"
+      },
+      "reboots_count": {
+        "name": "Riavvii"
+      },
+      "wifi_signal_quality": {
+        "name": "Qualità segnale WiFi"
+      },
+      "network_status": {
+        "name": "Stato rete"
+      },
+      "last_alarm": {
+        "name": "Ultimo allarme"
+      },
+      "last_log": {
+        "name": "Ultimo registro"
+      },
+      "total_liters_dispensed": {
+        "name": "Totale litri erogati"
+      }
+    },
+    "binary_sensor": {
+      "flood_alarm": {
+        "name": "Allarme allagamento"
+      },
+      "settings_unlocked": {
+        "name": "Modalità impostazioni attiva"
+      }
+    },
+    "number": {
+      "tds_calibration": {
+        "name": "Calibrazione TDS"
+      },
+      "tds_block_threshold": {
+        "name": "Soglia blocco qualità TDS"
+      }
+    },
+    "switch": {
+      "show_quality": {
+        "name": "Mostra qualità"
+      },
+      "block_quality": {
+        "name": "Blocco qualità"
+      },
+      "show_filter_capacity": {
+        "name": "Mostra capacità filtro"
+      },
+      "block_filter": {
+        "name": "Blocco filtro"
+      },
+      "show_filter_days": {
+        "name": "Mostra durata filtro"
+      },
+      "block_15min": {
+        "name": "Blocco 15 minuti"
+      },
+      "enable_logo": {
+        "name": "Abilita logo"
+      }
+    },
+    "select": {
+      "quality_unit": {
+        "name": "Unità qualità"
+      },
+      "filter_capacity_setting": {
+        "name": "Capacità filtro"
+      },
+      "filter_days_setting": {
+        "name": "Durata filtro"
+      }
+    },
+    "button": {
+      "sync": {
+        "name": "Sincronizza"
+      },
+      "acknowledge_alarm": {
+        "name": "Riconosci allarme"
+      }
+    }
+  }
+}
