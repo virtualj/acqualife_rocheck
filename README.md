@@ -65,6 +65,8 @@ Custom integration locale per **Home Assistant 2025/2026+** per monitorare e ges
 4. Il numero **Seriale** letto dalla pagina `/` viene usato come `unique_id` del dispositivo.
 5. L'intervallo di polling è modificabile in qualsiasi momento da **Configura** (Options Flow).
 
+> **Consiglio importante (IP fisso)**: per evitare che l'integrazione smetta di funzionare in seguito a un cambio di indirizzo IP, imposta una **prenotazione DHCP** (DHCP reservation) sul tuo router per il depuratore, oppure configura un **IP statico** direttamente nelle impostazioni di rete del dispositivo.
+
 ---
 
 ## Abilitare la dashboard Lovelace
